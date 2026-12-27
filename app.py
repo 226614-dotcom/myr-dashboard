@@ -24,3 +24,15 @@ with tab1:
     c2.metric("Highest", f"{view['USD'].max():.4f}")
     c3.metric("Lowest", f"{view['USD'].min():.4f}")
     st.line_chart(view, x="date", y="USD")
+
+with tab2:
+    st.subheader("Next-day prediction on the test set (2024-2026)")
+    knn_mae = (pred["actual"] - pred["knn"]).abs().mean()
+    base_mae = (pred["actual"] - pred["baseline"]).abs().mean()
+    c1, c2 = st.columns(2)
+    c1.metric("KNN MAE (k = 172)", f"{knn_mae:.4f}")
+    c2.metric("Baseline MAE (tomorrow = today)", f"{base_mae:.4f}")
+    days = st.slider("Show the last N days", 30, len(pred), 90)
+    st.line_chart(pred.tail(days), x="date", y=["actual", "knn", "baseline"])
+    st.subheader("Experiment log")
+    st.dataframe(log)
