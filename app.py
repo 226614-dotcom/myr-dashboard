@@ -39,3 +39,21 @@ with tab2:
     st.altair_chart(chart, width="stretch")
     st.subheader("Experiment log")
     st.dataframe(log)
+
+with tab3:
+    st.subheader("Monthly projection for the next 6 months")
+    scenario = st.radio("Scenario", ["Normal", "Ringgit 3% weaker", "Ringgit 3% stronger"], horizontal=True)
+    if scenario == "Normal":
+        col = "ARIMA"
+    elif scenario == "Ringgit 3% weaker":
+        col = "What-if: ringgit 3% weaker"
+    else:
+        col = "What-if: ringgit 3% stronger"
+    actual = monthly.tail(24).rename(columns={"USD": "Actual"})
+    future = proj[["month", col]].rename(columns={col: "Projection"})
+    both = pd.concat([actual, future]).melt("month", var_name="line", value_name="rate").dropna()
+    chart = alt.Chart(both).mark_line(point=True).encode(x="month", y=alt.Y("rate", scale=alt.Scale(zero=False)), color="line")
+    st.altair_chart(chart, width="stretch")
+    usd = st.number_input("Payment in USD", value=10000)
+    st.write(f"Cost in month 6: RM {usd * proj[col].iloc[-1]:,.2f}")
+    st.dataframe(proj)
