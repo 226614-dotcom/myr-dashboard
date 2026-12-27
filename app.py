@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import altair as alt
 
 st.set_page_config(page_title="MYR/USD Dashboard", layout="wide")
 st.title("Malaysian Ringgit (MYR/USD) Prediction and Forecasting")
@@ -33,6 +34,8 @@ with tab2:
     c1.metric("KNN MAE (k = 172)", f"{knn_mae:.4f}")
     c2.metric("Baseline MAE (tomorrow = today)", f"{base_mae:.4f}")
     days = st.slider("Show the last N days", 30, len(pred), 90)
-    st.line_chart(pred.tail(days), x="date", y=["actual", "knn", "baseline"])
+    recent = pred.tail(days).melt("date", var_name="line", value_name="rate")
+    chart = alt.Chart(recent).mark_line().encode(x="date", y=alt.Y("rate", scale=alt.Scale(zero=False)), color="line")
+    st.altair_chart(chart, width="stretch")
     st.subheader("Experiment log")
     st.dataframe(log)
