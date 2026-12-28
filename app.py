@@ -38,7 +38,7 @@ with tab2:
     chart = alt.Chart(recent).mark_line().encode(x="date", y=alt.Y("rate", scale=alt.Scale(zero=False)), color="line")
     st.altair_chart(chart, width="stretch")
     st.subheader("Experiment log")
-    st.dataframe(log)
+    st.dataframe(log, column_config={"CV MAE (mean)": st.column_config.NumberColumn(format="%.5f"), "CV MAE (std)": st.column_config.NumberColumn(format="%.5f"), "Training time (s)": st.column_config.NumberColumn(format="%.4f")})
 
 with tab3:
     st.subheader("Monthly projection for the next 6 months")
